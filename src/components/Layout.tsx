@@ -25,9 +25,9 @@ const Layout = () => {
       <div>
         <div className={` ${user ? "auth-styles" : ""} main-section`}>
           <Routes>
-            {user?.role === "user" && DefaultRoutes}
-            {user?.role === "admin" && SuperAdminRoutes}
-            {!user && AuthRoutes}
+            {DefaultRoutes}
+            {SuperAdminRoutes}
+            {/* {!user && AuthRoutes} */}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>

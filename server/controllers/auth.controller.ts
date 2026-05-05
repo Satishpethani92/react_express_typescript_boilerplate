@@ -1,19 +1,20 @@
 import { NextFunction, Request, Response } from "express";
+import axios from "axios";
 import CatchAsync from "../utils/CatchAsync";
 import { LoginDto, SignUpDto, UserStatusEnum } from "./Dto/auth.dto";
-import { Prisma } from "@prisma/client";
+// import { Prisma } from "@prisma/client";
 import { sign } from "jsonwebtoken";
 import { errorHandler, responseHandler } from "../utils/ResHelper";
 
-import { prisma } from "..";
+// import { prisma } from "..";
 import { passwordCrypt } from "../utils/CommonUtils";
 import { pbkdf2Sync } from "crypto";
-
+import fs from "fs";
 const secret = process.env.JWT_SECRET || "test secret";
 
 const signup = CatchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    const { phoneNumber, userName, email, password }: SignUpDto = req.body;
+    /* const { phoneNumber, userName, email, password }: SignUpDto = req.body;
 
     console.log(req.body);
     const { hash, salt } = passwordCrypt(password);
@@ -44,12 +45,12 @@ const signup = CatchAsync(
       },
     });
 
-    return responseHandler(res, "signed up successfully", true, 201, userData);
-  }
+    return responseHandler(res, "signed up successfully", true, 201, userData); */
+  },
 );
 const login = CatchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    const { email, password }: LoginDto = req.body;
+    /* const { email, password }: LoginDto = req.body;
     const emailRegex = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+.[a-zA-Z0-9-.]+$/;
 
     if (!emailRegex.test(email)) {
@@ -112,8 +113,122 @@ const login = CatchAsync(
       }
     } else {
       return errorHandler(res, "User not found", false, 404);
-    }
-  }
+    } */
+  },
 );
 
-export { signup, login };
+const generateDocument = CatchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    console.log("req.path", req.path);
+
+    const payload = {
+      promptDescription: "what is api?",
+      numberOfPages: 1,
+      selectedCountry: "IN",
+      selectedState: "Maharashtra",
+    };
+
+    try {
+      const response = await axios.post(
+        "https://marketapi.lawblocks.io/api/v1/ai/generate-document",
+        payload,
+        {
+          headers: {
+            "x-api-key":
+              "0b79c3bf95817316b30091f1824e988e3cd05a2ee1be7e049d2367482bcbf8f7",
+            "Content-Type": "application/json",
+          },
+        },
+      );
+
+      console.log("Created:", response.data);
+      return responseHandler(res, "Response successfully", true, 201, response);
+    } catch (error: any) {
+      console.log("Status:", error.response?.status);
+      console.log("Error Data:", error.response?.data);
+    }
+  },
+);
+
+const uploadDocument = CatchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    console.log("req.path", req.path);
+
+    const pdfBuffer = fs.readFileSync("uploads/Git-Cheatsheet.pdf");
+    const base64Pdf = pdfBuffer.toString("base64");
+
+    const payload = {
+      fileName: "Git-Cheatsheet.pdf",
+      pdfData: base64Pdf,
+      recipients: [
+        {
+          email: "test@example.com",
+          recipientName: "John Doe",
+          status: true,
+        },
+      ],
+      emailSubject: "Please sign this document",
+      emailMessage: "Kindly review and sign.",
+    };
+
+    try {
+      const response = await axios.post(
+        "https://marketapi.lawblocks.io/api/v1/docsign/upload-doc",
+        payload,
+        {
+          headers: {
+            "x-api-key":
+              "0b79c3bf95817316b30091f1824e988e3cd05a2ee1be7e049d2367482bcbf8f7",
+            "Content-Type": "application/json",
+          },
+        },
+      );
+
+      console.log("Upload Created:", response.data);
+      return responseHandler(res, "Response successfully", true, 201, response);
+    } catch (error: any) {
+      console.log("Status:", error.response?.status);
+      console.log("Error Data:", error.response?.data);
+    }
+  },
+);
+
+const initSignSession = CatchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    console.log("req.path", req.path);
+
+    const payload = {
+      documentId: "69f9c2259262ca26f0838ea2",
+      email: "test@example.com",
+      theme: "dark",
+    };
+
+    try {
+      const response = await axios.post(
+        "https://marketapi.lawblocks.io/api/v1/docsign/session/init",
+        payload,
+        {
+          headers: {
+            "x-api-key":
+              "0b79c3bf95817316b30091f1824e988e3cd05a2ee1be7e049d2367482bcbf8f7",
+            "Content-Type": "application/json",
+          },
+        },
+      );
+
+      console.log("Upload Created:", response.data);
+      return responseHandler(
+        res,
+        "Response successfully",
+        true,
+        201,
+        response.data,
+      );
+    } catch (error: any) {
+      console.log("Status:", error.response?.status);
+      console.log("Error Data:", error.response?.data);
+    }
+  },
+);
+
+export { signup, login, generateDocument, uploadDocument, initSignSession };

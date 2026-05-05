@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 
 import { verify } from "jsonwebtoken";
-import { prisma } from "..";
+// import { prisma } from "..";
 import { DecodedUserDto } from "../controllers/Dto/auth.dto";
 import { errorHandler } from "../utils/ResHelper";
 
@@ -12,7 +12,7 @@ const publicRoutes = ["/service/auth/signup", "/service/auth/login"];
 export const authenticateMiddleware = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   // Get the token from the Authorization header
   const { baseUrl } = req;
@@ -34,17 +34,17 @@ export const authenticateMiddleware = async (
     const decoded = verify(token, secret);
 
     const userDecoded: DecodedUserDto = JSON.parse(
-      (decoded.sub || "").toString()
+      (decoded.sub || "").toString(),
     );
 
     // Attach the decoded token to the request object for further use
     req.body.decodedUser = userDecoded;
 
-    const user = await prisma.user.findUnique({
+    /* const user = await prisma.user.findUnique({
       where: {
         id: userDecoded.id,
       },
-    });
+    }); */
     // Proceed to the next middleware or route handler
     next();
   } catch (error) {

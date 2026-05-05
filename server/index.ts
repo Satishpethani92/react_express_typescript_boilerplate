@@ -7,7 +7,7 @@ import { errorMiddleware } from "./middleware/error.middleware";
 import { authenticateMiddleware } from "./middleware/jwtAuth.middleware";
 import authRoutes from "./routes/auth.route";
 
-import { PrismaClient } from "@prisma/client";
+// import { PrismaClient } from "@prisma/client";
 import morgan from "morgan";
 import "./utils/Logger";
 import { NetLogger } from "./utils/NetLogger";
@@ -22,13 +22,13 @@ const allowedOrigins = [
   process.env.LIVE_URL,
 ];
 
-export const prisma = new PrismaClient();
+// export const prisma = new PrismaClient();
 
 app.use(
   // @ts-ignore comment
   morgan(":method :url :status :remote-addr", {
     stream: NetLogger.stream,
-  })
+  }),
 );
 
 app.use(morgan("dev"));
@@ -46,13 +46,13 @@ app.use(
       }
       return callback(null, true);
     },
-  })
+  }),
 );
 
 app.use(errorMiddleware);
 
 // auth token validation
-app.use("/service/*", authenticateMiddleware);
+// app.use("/service/*", authenticateMiddleware);
 app.use(baseFEApi, authRoutes);
 
 // fallback routes for api
@@ -60,7 +60,7 @@ app.use("/service/*", (req, res, next) => {
   const response = new ErrorConstructor(
     `Can't find ${req.method.toUpperCase()} ${req.originalUrl} on this server!`,
     false,
-    404
+    404,
   );
   res.status(response.statusCode).send(response);
 });
