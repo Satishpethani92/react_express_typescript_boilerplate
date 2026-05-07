@@ -124,8 +124,8 @@ const generateDocument = CatchAsync(
     const payload = {
       promptDescription: "what is api?",
       numberOfPages: 1,
-      selectedCountry: "IN",
-      selectedState: "Maharashtra",
+      country: "IN",
+      state: "Maharashtra",
     };
 
     try {
@@ -164,7 +164,6 @@ const uploadDocument = CatchAsync(
         {
           email: "test@example.com",
           recipientName: "John Doe",
-          status: true,
         },
       ],
       emailSubject: "Please sign this document",
@@ -198,7 +197,7 @@ const initSignSession = CatchAsync(
     console.log("req.path", req.path);
 
     const payload = {
-      documentId: "69f9c2259262ca26f0838ea2",
+      documentId: "69fc5fc851db693e56092d01",
       email: "test@example.com",
       theme: "dark",
     };
