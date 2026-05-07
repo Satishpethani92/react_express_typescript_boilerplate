@@ -26,11 +26,14 @@ const Home = () => {
 
   window.addEventListener("message", (event) => {
     // Always verify origin for security
-    if (!event.origin.includes("lawblock.ai")) return;
+    if (!event.origin.includes("https://market.lawblocks.io")) return;
 
     const { type, data } = event.data;
 
     switch (type) {
+      case "LAWBLOCK_SIGN_LOADED":
+        console.log("Document Loaded!");
+        break;
       case "LAWBLOCK_SIGN_SUCCESS":
         console.log("Document signed!", data.documentId);
         // Handle success (e.g., redirect or show message)
